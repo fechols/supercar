@@ -384,7 +384,7 @@ impl Session {
             } else {
                 self.r.motions()
             };
-
+            let shadows = self.profile.shadows;
             let r = &self.r;
             let count = if replay { 1 } else { r.cfg.players() };
             b.split = count == 2;
@@ -423,7 +423,7 @@ impl Session {
                     cam,
                     rear,
                     count == 2 && self.profile.fast,
-                    self.profile.shadows,
+                    shadows,
                     if replay { self.frame / 20. } else { r.time() },
                     ghost,
                     (!replay).then_some(&self.trails),
@@ -434,7 +434,7 @@ impl Session {
                     b.overlay(k);
                     b.view = [457, 13, 366, 89];
                     b.mirror = true;
-                    scene.road(b, t, &v, i, cam, true, true, 0, r.time(), None, None);
+                    scene.road(b, t, &v, i, cam, true, true, shadows, r.time(), None, None);
                     b.mirror = false;
                     b.view = view;
                 }

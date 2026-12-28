@@ -185,10 +185,22 @@ Test-CartridgeFrame xl-resume 228 '2:a,3:,200:start,201:,202:up,203:,204:a,205:,
 Test-CartridgeFrame xl-driver2 380 '2:down,3:,4:down,5:,6:down,7:,8:down,9:,10:right,11:,12:up,13:,14:up,15:,16:up,17:,18:up,19:,20:a,21:,200:up,363:start,364:,365:down,366:,368:a,369:,370:down,371:'
 if ($Scenarios) {
     & "$PSScriptRoot\bench.ps1" -Zeus $Zeus
-    foreach ($case in 'coast','duel','grid','dash','light','night','ridge','harbor','canyon','big','small','flat','tall','pine','pcf','pcfhi','pcfsea','sharpsea','pcftwo','pcfridge','far256','far512','farsea','faroff','singlesea','dualdash','darkdash','splitpass') {
+    foreach ($case in 'coast','duel','grid','dash','dashsimple','dashnear','light','night','ridge','harbor','canyon','big','small','flat','tall','pine','pcf','pcfhi','pcfsea','sharpsea','pcftwo','pcfridge','far256','far512','farsea','faroff','singlesea','dualdash','darkdash','splitpass') {
         $saveRoot = Join-Path $artifacts ([guid]::NewGuid().ToString('N'))
         Test-CartridgeFrame $case 215 '' "target/$case.zcart"
     }
+    # Compare the same Timberline Pass frame inside the mirror only. The
+    # forward view changes with the shadow setting and could hide a regression.
+    $mirrors = foreach ($case in 'dash','dashsimple','dashnear') {
+        $bitmap = [System.Drawing.Bitmap]::new("$artifacts\$case.png")
+        try {
+            $samples = foreach ($y in 13..101) {
+                foreach ($x in 457..822) { $bitmap.GetPixel($x, $y).ToArgb() }
+            }
+            $samples -join ','
+        } finally { $bitmap.Dispose() }
+    }
+    if (($mirrors | Sort-Object -Unique).Count -ne 3) { throw 'Missing near or far shadows in the cockpit mirror' }
     foreach ($case in 'coast','grid','dash','night','dualdash','light') {
         $saveRoot = Join-Path $artifacts ([guid]::NewGuid().ToString('N'))
         Test-CartridgeFrame "retro-$case" 215 '' "target/retro-$case.zcart" -RetroScene

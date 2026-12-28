@@ -644,7 +644,7 @@ impl Scene {
                 if t.index == 3 { 0.35 } else { 1.12 },
             ));
         }
-        if !fast && !mirror && shadows > 0 {
+        if (!fast || mirror) && shadows > 0 {
             let level = shadows - 1;
             let far = (b.far_level > 0).then(|| {
                 let ahead = t.frame(car.s + flip * 46.);
@@ -656,7 +656,9 @@ impl Scene {
                 SHADOW_SIZES[level],
                 far,
             );
-            b.light = Some((2 * level + index, light));
+            // In solo, the rear camera can use the otherwise idle second set.
+            let slot = if mirror { 1 } else { index };
+            b.light = Some((2 * level + slot, light));
         }
         let mut props = Vec::with_capacity(96);
         for sec in &self.sections {

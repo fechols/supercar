@@ -73,7 +73,7 @@ Headlights switch on at dusk, at night and near tunnels. The road and nearby obj
 
 ## Rendering and physics
 
-The game defaults to **1280 × 720** and targets 60 FPS on Pi 5. The full visual upgrade still needs a hardware timing run. Horizontal split screen uses two 1280 × 360 views in that same picture. The display can scale the finished picture to its output mode. The world atlas uses nearest sampling within each mip level and linear interpolation between mip levels. The native HUD stays on mip zero.
+The game defaults to **1280 × 720** and targets [60 FPS on Pi 5](MEASUREMENTS.md#rear-view-mirror). Horizontal split screen uses two 1280 × 360 views in that same picture. The display can scale the finished picture to its output mode. The world atlas uses nearest sampling within each mip level and linear interpolation between mip levels. The native HUD stays on mip zero.
 
 **Options → Super Retro** renders driving and replay scenes at **640 × 360**, including the 3D cockpit and mirror. Fast approximate anti-aliasing (FXAA) softens edges at that resolution. Nearest-neighbor scaling expands each scene pixel to a 2 × 2 block. The game draws the HUD, pause and results screens, and replay controls over that picture at **1280 × 720**. All menus, course photos and showroom views also stay at 720p.
 
@@ -83,7 +83,9 @@ To watch a live race, choose Supercar on the Zeus 2 shelf and press **Space** or
 
 **Options → Shadows** selects Simple, **512 × 512 PCF** (default) or **1024 × 1204 PCF**. **Far shadows** selects Off, **256 × 256 PCF** (default) or **512 × 512 PCF**. Hardware percentage-closer filtering blends a 2 × 2 neighborhood of depth comparisons on both maps. [Compare identical frames](measurements/shadows.html) with the slider.
 
-Each player's near cascade spans 52 metres across the light's view. The far cascade spans 156 metres, centered about 46 metres along the road. The maps are 16-bit depth textures. Their centers snap independently to whole texels. Only the overlap needs both shadow lookups, and the outer edge fades into the distance. Track sections, scenery and vehicles cast shadows. Mirrors and reduced split-screen detail use simple contact shadows. Reduced detail shortens visibility, drops smoke and glare, and reduces scenery and rival detail. The picture resolution stays the same. Both shadow cascades use the same geometry for each caster. Nearby rivals can use their complete medium-detail mesh for both depth passes while the player car casts its articulated wheels.
+The solo cockpit mirror follows **Shadows** and **Far shadows** in both 720p and Super Retro. It uses the second driver's shadow textures to cover the road behind you. Choose **Simple** for contact shadows in both directions. In split screen, **Full** gives each driver independent shadow maps when enabled. **Reduced** uses contact shadows, shortens visibility, drops smoke and glare, and reduces scenery and rival detail at the same picture resolution.
+
+Each player's near cascade spans 52 metres across the light's view. The far cascade spans 156 metres, centered about 46 metres along the road. The maps are 16-bit depth textures. Their centers snap independently to whole texels. Only the overlap needs both shadow lookups, and the outer edge fades into the distance. Track sections, scenery and vehicles cast shadows. Both shadow cascades use the same geometry for each caster. Nearby rivals can use their complete medium-detail mesh for both depth passes while the player car casts its articulated wheels.
 
 The renderer projects each mesh's bounds into the sun's view and includes it in every map it overlaps. This keeps the sandstone spires shaded as you pass them. In the [Furnace Creek comparison](measurements/shadows.html#desert), use **Next frame** to see where the old 50-metre cutoff took effect.
 
@@ -126,7 +128,7 @@ cargo test --release --locked --target x86_64-pc-windows-msvc --test qa -- --ign
 .\tools\soak.ps1 -ReuseScenarios
 ```
 
-A regular build uses the included cooked meshes, textures, fonts, audio and pipeline descriptions. It compiles shaders and WebAssembly, packs Supercar.zcart and validates the result. Use `-Record` after changing pipeline or shader definitions. The intermediate recording run creates the pipeline list. The smoke test checks the packaged cartridge for unexpected pipelines, errors and missing frames, and leaves screenshots in `target/smoke`. With `-Scenarios` it compares shadow settings at the same simulation tick and measures the brightness change on the desert spires across consecutive frames for both drivers and both far-map sizes.
+A regular build uses the included cooked meshes, textures, fonts, audio and pipeline descriptions. It compiles shaders and WebAssembly, packs Supercar.zcart and validates the result. Use `-Record` after changing pipeline or shader definitions. The intermediate recording run creates the pipeline list. The smoke test checks the packaged cartridge for unexpected pipelines, errors and missing frames, and leaves screenshots in `target/smoke`. With `-Scenarios` it compares shadow settings at the same simulation tick, checks both shadow maps inside the cockpit mirror and measures the brightness change on the desert spires across consecutive frames for both drivers and both far-map sizes.
 
 ### Art and audio
 

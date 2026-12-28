@@ -1,10 +1,32 @@
 # Supercar performance and validation
 
-Supercar targets 60 FPS in solo and split screen on Pi 5. Both native 720p and Super Retro output 1280 × 720. The Pi numbers below describe older builds. The public cartridge still needs hardware timing tests.
+Supercar targets 60 FPS in solo and split screen on Pi 5. Both native 720p and Super Retro output 1280 × 720.
 
 [Compare Super Retro](measurements/annual.html#retro) or [compare the releases](measurements/annual.html) using matched desktop pictures.
 
-## Public cartridge · 28 December 2026
+## Rear-view mirror
+
+The 28 December 2026 release uses the player's near and far shadow settings in the solo cockpit mirror. The 12,450,043-byte cartridge passed Zeus validation.
+
+| File | SHA-256 |
+| --- | --- |
+| Supercar.zcart | `64bc0b80d05ea262d216884ee2bb069b3bdb4c91925b4e4e4f4823acc0c4d82b` |
+| game/main.wasm | `89b51d8bf2bb373ee7ce2eb5ff9e2be0166b1196e41f82124e202e912238b37f` |
+
+On a Raspberry Pi 5 with 2 GB RAM, V3D set to 1,150 MHz and Mesa 26.2.8, Zeus ran fullscreen at 1920 × 1080 and 59.96 Hz. The comparisons used the same driving script with the original mirror and a prototype of the mapped mirror. Each launch lasted 33 seconds, with about 29.5 seconds measured after startup and warmup.
+
+| Solo cockpit | Original FPS | Mapped FPS | Increase in median picture completion time |
+| --- | ---: | ---: | ---: |
+| Timberline Pass, 720p | 60.00 | 60.00 | 0.56 ms |
+| Timberline Pass, Super Retro | 59.96 | 60.00 | 0.66 ms |
+| Furnace Creek, eight cars, 720p | 59.99 | 60.00 | 0.42 ms |
+| Furnace Creek, eight cars, largest maps, 720p | 60.00 | 59.99 | 0.95 ms |
+
+The last column uses Zeus's `readback_p50_us`, which includes queued GPU work and polling. The first mapped run on Timberline Pass counted one audio underrun. A repeat at 720p averaged 59.99 FPS in both versions with no underruns. The eight-car split-screen race with the largest maps averaged 59.98 FPS in both 720p and Super Retro.
+
+We rebuilt the release after timing the prototype. On both Pi 5 and Windows, the release matched the prototype pixel for pixel at frame 420 of a Pacific Reach cockpit drive. A separate Pi check compared three settings at the same simulation tick. Switching from Simple to near shadows changed 986 pixels inside the mirror. Enabling the far map changed 1,134 pixels there.
+
+## Initial public cartridge · 28 December 2026
 
 The 12,450,152-byte cartridge passed Zeus validation. A full art build regenerated the meshes, interiors, font atlas, signs, cover, pipeline list and course photography. All nine Opus payloads matched encodings of the included WAV masters. All seven pages of the guide use embedded open fonts.
 
@@ -16,7 +38,7 @@ The 12,450,152-byte cartridge passed Zeus validation. A full art build regenerat
 - **Desktop** — Windows, GeForce RTX 5080, driver 621.47, Rust 1.100.0 and [Zeus 2 c153898](https://github.com/fechols/zeus2/commit/c153898ad322158bde6780768828aed4fa79f6f4). The [90 scripted tests](measurements/qa.csv) presented all 16,919 requested pictures. Zeus reported zero errors, zero undeclared pipelines and a peak audio level of 0.926 of full scale. The desert shadow tests measured changes of 0.21 and 1.70 on a 255-point scale for both far shadow settings.
 - **Rebuild** — A separate checkout with the pinned SDK matched the final images in all 40 playable-cartridge tests. All 30 other packed files matched byte for byte. Moving the sibling Rust SDK changed Cargo's build identifiers, the WebAssembly and the cartridge checksum. Neither module contained local user or checkout paths. Use the hashes above to identify the download.
 - **Endurance** — 44 standard native tests and the separate two-hour simulation test passed. The automated driver completed 21 races in Spectate and 30 in split screen. Each packaged endurance case presented 7,201 frames over 864,001 ticks. In the second half, [worker memory](measurements/qa-memory.csv) ranged from 499.79 to 529.95 MiB on the coast and 490.44 to 501.50 MiB in the Super Retro split cockpit. These accelerated runs overlapped other tests and cannot measure real-time performance.
-- **Hardware still to check** — Pi 5 frame timing and audio, physical controller disconnects and recovery, and television readability. See the [hardware checklist](#hardware-checks-still-open).
+- **Hardware** — See the [Pi 5 results](#rear-view-mirror) and [remaining hardware checks](#hardware-checks-still-open).
 
 ## Earlier driver settings and QA pass
 
@@ -34,7 +56,7 @@ On 27 December 2026 the 12,429,874-byte cartridge passed Zeus validation, 44 reg
 
 ### Hardware checks still open
 
-- Time native and Super Retro on Pi 5 in solo, split cockpit and traffic-heavy scenes. Include a real-time shelf preview, takeover and long race with audio.
+- Run an extended race on Pi 5 with audio and check frame pacing and underruns throughout.
 - Unplug each physical controller during driving and replay. Check prompts, keyboard fallback, reconnection, rumble, console suspend and return.
 - Check audio balance, steady patrol lights, large type and HUD readability on a TV at normal viewing distance. Exercise recovery from a failed write using a disposable profile.
 

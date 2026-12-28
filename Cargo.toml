@@ -1,0 +1,25 @@
+[package]
+license = "MIT"
+publish = false
+name = "supercar"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "game"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rapier3d = "0.36.1"
+glam = { version = "0.33", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+postcard = { version = "1", default-features = false, features = ["alloc"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+zeus = { path = "../zeus2/sdk/rust" }
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+
+[workspace]

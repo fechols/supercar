@@ -1,0 +1,13 @@
+/target
+/.zeus/
+/game/main.wasm
+/art/sources/*.log
+/art/sources/*.json
+/art/sources/m??-*.png
+!/art/sources/m06-2.png
+/art/sound/*
+!/art/sound/music.wav
+!/art/sound/review.wav
+/.ruff_cache/
+*.blend1
+__pycache__/

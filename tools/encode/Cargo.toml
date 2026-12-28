@@ -1,0 +1,9 @@
+[package]
+license = "MIT"
+publish = false
+name="encode"
+version="0.1.0"
+edition="2024"
+[workspace]
+[dependencies]
+basisu_c_sys={version="0.9.1",features=["extra","encoder"]}

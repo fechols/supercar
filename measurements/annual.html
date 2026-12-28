@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supercar | 1995 Road Test Annual</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+ :root { --ink:#111a20; --paper:#eee8d9; --gold:#f6bd45; --accent:#bd331d }
+ * {box-sizing:border-box}
+ body {margin:0; background:var(--paper); color:var(--ink); border-top:8px solid var(--accent); font:16px/1.4 Arimo,sans-serif}
+ main {width:min(94vw,1280px,137vh); margin:auto}
+ header,nav,aside,footer {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+ header {border-bottom:3px solid; margin:1.6em 0 1em; padding-bottom:14px}
+ h1,h2 {margin:0; font:normal clamp(25px,4vw,49px)/1 Anton,sans-serif; text-transform:uppercase}
+ h1 {font-size:clamp(38px,7vw,83px); transform:skewX(-13deg); margin-right:auto; letter-spacing:-.02em}
+ header span {font:clamp(26px,4vw,51px)/1 Anton,sans-serif; background:var(--accent); color:var(--paper); padding:7px 13px}
+ nav {gap:6px}
+ button,select {border-radius:0; font:bold 15px/1.2 Inconsolata,monospace; padding:.65em 1em; color:var(--paper); border:2px solid var(--ink); background:var(--ink); cursor:pointer}
+ button[aria-pressed=true] {color:var(--ink); background:var(--gold)}
+ button:hover,select:hover,button:focus-visible,select:focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+ select {margin-left:auto;max-width:100%; color:var(--ink); background:var(--paper)}
+ figure {margin:14px 0 0; position:relative; background:var(--ink); aspect-ratio:16/9; overflow:hidden}
+ img {position:absolute;inset:0; width:100%;height:100%; image-rendering:pixelated}
+ #new {clip-path:inset(0 0 0 var(--divider,0%))}
+ #edge {position:absolute;top:0;bottom:0;left:var(--divider,0%); border-left:2px solid #fff7e5; box-shadow:0 0 6px #000}
+ aside {padding:8px 16px;background:var(--ink);color:var(--paper);font:bold 14px/1 Inconsolata,monospace}
+ aside input {flex:1; min-width:60px; cursor:ew-resize; accent-color:var(--gold)}
+ [hidden] {display:none}
+ footer {padding:12px 0 20px;border-bottom:1px solid #625f55}
+ p {margin:0 auto 0 0;max-width:75ch}
+ #count {font:bold 17px Inconsolata,monospace;margin-left:auto}
+ @media(max-width:650px){h2{font-size:20px}nav{display:grid; grid-template-columns:1fr 1fr}nav button{padding:.65em .3em}nav button:last-of-type,select{grid-column:span 2;width:100%}p{min-width:100%}aside{padding:8px;font-size:12px}}
+</style>
+<main>
+ <header><h1>Supercar</h1><h2>Road Test Annual</h2><span>1995</span></header>
+ <nav aria-label="Contact sheets">
+  <button type="button">BEFORE / AFTER</button>
+  <button type="button">COURSES</button>
+  <button type="button">COCKPITS</button>
+  <button type="button">SUPER RETRO</button>
+  <button type="button">HUD / MENUS</button>
+  <select id="plate" aria-label="Photograph"></select>
+ </nav>
+ <figure id="frame">
+  <img id="old" alt="Previous release">
+  <img id="new" alt="">
+  <span id="edge"></span>
+ </figure>
+ <aside id="slider">
+  <span id="left">BEFORE</span>
+  <input type="range" min="0" max="100" value="38" aria-label="Position of comparison divider">
+  <span id="right">AFTER</span>
+ </aside>
+ <footer>
+  <p id="note" aria-live="polite"></p>
+  <span id="count"></span>
+  <button id="prev" type="button" aria-label="Previous photograph">&lt;</button>
+  <button id="next" type="button" aria-label="Next photograph">&gt;</button>
+ </footer>
+</main>
+<script>
+ const byId = id => document.getElementById(id);
+ const scenes = [['coast','Pacific Reach'],['grid','Furnace Creek | Split screen'],['dash','Timberline Pass | Cockpit'],['night','Midnight Observatory'],['home','The Annual']];
+ const driving = [...scenes.filter(([key])=>key!=='home'),['dualdash','Furnace Creek | Two cockpits']];
+ const chapters = [
+   [...scenes,['showroom','The showroom']],
+   ['Pacific Reach','Breakwater Raceway','Copper Canyon','Furnace Creek','Timberline Pass','Summit Park','Midnight Observatory'].map((n,i)=>['plate'+i,n]),
+   ['Kestrel RS','Manta T4','Sora GT','Barron 440','Meridian Six','Tempest TT','Vellaro V12','Stratosfera X8'].map((n,i)=>['cabin'+i,n]),
+   driving,
+   [driving[0],['home','The Annual'],...driving.slice(1)]
+ ];
+ const notes = [
+   'Move the divider to compare the original release and the new art at the same frame.',
+   'Course photography from the cartridge. The Annual uses a wide crop of each picture.',
+   'All eight cars are accelerating on Pacific Reach. The wheel, instruments and trim are 3D geometry.',
+   'Super Retro softens the 360p scene with FXAA and doubles each pixel. The HUD and menus stay at native 720p in both modes.',
+   'Slide across the clocks and instruments to compare the old 360p interface with the new 720p interface. Both pictures use Super Retro.'
+ ];
+ const buttons = document.querySelectorAll('nav button');
+ const select = byId('plate'), range = document.querySelector('input');
+ let chapter = 0;
+ function divide(){
+   byId('frame').style.setProperty('--divider',range.parentElement.hidden?'0%':range.value+'%');
+ }
+ function show(index) {
+   const shots = chapters[chapter];
+   index=(index+shots.length)%shots.length;
+   select.selectedIndex=index;
+   const [key,name]=shots[index];
+   byId('count').textContent=(index+1)+' / '+shots.length;
+   const hud=chapter===4, retro=chapter===3 || hud, compare=chapter===0 || retro;
+   byId('new').src='annual/'+(retro?'retro-':'')+key+'.png';
+   byId('new').alt=name+(retro?' in Super Retro mode':' at 1280 by 720');
+   byId('note').textContent=notes[chapter];
+   byId('left').textContent=hud?'360p UI':retro?'NATIVE 720p':'BEFORE';
+   byId('right').textContent=hud?'720p UI':retro?'360p + FXAA':'AFTER';
+   if(compare) {
+     byId('old').src='annual/'+(hud?'360ui-':retro?'':'original-')+key+'.png';
+     byId('old').alt=name+(hud?' with the original 360p interface':retro?' at native 720p':' in the original release');
+   }
+   for(const id of ['old','slider','edge']) byId(id).hidden=!compare;
+   divide();
+ }
+ function openChapter(n){
+   chapter=n;
+   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+   select.replaceChildren(...chapters[n].map(([key,name])=>new Option(name,key)));
+   show(0);
+ }
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>openChapter(i)));
+ select.addEventListener('change',()=>show(select.selectedIndex));
+ byId('prev').onclick=()=>show(select.selectedIndex-1);
+ byId('next').onclick=()=>show(select.selectedIndex+1);
+ range.oninput=divide;
+ const frame = byId('frame');
+ function drag(e) {
+   if(byId('slider').hidden)return;
+   const box=frame.getBoundingClientRect();
+   range.value=Math.round(100*(e.clientX-box.left)/box.width);
+   divide();
+ }
+ frame.onpointerdown=e=>{frame.setPointerCapture(e.pointerId);drag(e)};
+ frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))drag(e)};
+ frame.ondragstart=()=>false;
+ frame.style.touchAction='pan-y';
+ openChapter(location.hash==='#hud'?4:location.hash==='#retro'?3:0);
+</script>
+</html>

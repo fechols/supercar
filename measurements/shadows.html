@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supercar · Shadow comparison</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{color-scheme:dark;--paper:#fff6e1;--gold:#ffc43f;--red:#fa392d;--ice:#99d9f3}
+  *{box-sizing:border-box}
+  body{background:#091528;color:var(--paper);font:16px/1.45 Arimo,sans-serif;margin:0;border-top:5px solid var(--red)}
+  main{width:min(94vw,1280px,120vh);margin:3vh auto}
+  header,footer{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+  h1{font:normal clamp(28px,5vw,60px)/1 Anton,Arimo,sans-serif;margin:8px 0;transform:skewX(-12deg)}
+  small,button,select,.tag{font:bold 14px Inconsolata,monospace;letter-spacing:.06em}
+  small{color:var(--gold)}
+  button{border:0;padding:.65em .9em;background:var(--gold);color:#091528;cursor:pointer}
+  select{border:1px solid var(--ice);background:#152840;padding:.55em;color:var(--paper);cursor:pointer}
+  nav{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}
+  .stage{position:relative;aspect-ratio:16/9;overflow:hidden;--x:36%;margin-top:1em;cursor:ew-resize;touch-action:pan-y;user-select:none}
+  .layer,img{display:block;height:100%;width:100%;position:absolute;inset:0;pointer-events:none}
+  .zoom img{transform:scale(2.4);transform-origin:36% 83%;image-rendering:pixelated}
+  .zoom.distant img{transform-origin:57% 47%;transform:scale(3.8)}
+  .zoom.desert img{transform-origin:31% 1%;transform:scale(4)}
+  .filtered{clip-path:inset(0 0 0 var(--x))}
+  .tag{position:absolute;top:12%;background:#091528dd;padding:.45em .8em}
+  .a{left:0;color:var(--ice)}.b{right:0;color:var(--gold)}
+  .cut{position:absolute;top:0;bottom:0;left:var(--x);width:2px;background:white;box-shadow:0 0 4px #000}
+  .cut:after{content:'‹  ›';position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);background:white;color:#091528;font:bold 18px/34px Arimo;text-align:center;width:34px;border-radius:50%}
+  input{accent-color:var(--gold);width:100%;margin:10px 0;cursor:ew-resize}
+  footer{font-size:14px;color:#becdd7}
+</style>
+<main>
+  <header><div><small>SUPERCAR &nbsp; / &nbsp; 1995 ROAD TEST ANNUAL</small><h1>SHADOW TEST</h1></div>
+  <nav><select id="mode" aria-label="Choose a comparison">
+    <option value="0">CAR EDGES</option>
+    <option value="1">SHADOW RANGE</option>
+    <option value="2">FAR RESOLUTION</option>
+    <option value="3">DESERT BLEND</option>
+  </select><button id="step" hidden>NEXT FRAME</button><button id="zoom" aria-pressed="true">FULL FRAME</button></nav></header>
+  <div class="stage zoom" id="stage">
+    <div class="layer"><img alt="Pacific Reach with nearest shadow comparisons" src="images/nearest.png"></div>
+    <div class="layer filtered"><img alt="Same game frame with hardware PCF" src="images/pcf.png"></div>
+    <span class="tag a">NEAREST</span><span class="tag b">2×2 PCF</span><i class="cut"></i>
+  </div>
+  <input type="range" id="divider" min="0" max="100" step=".1" value="36" aria-label="Reveal more of the nearest-filtered shadow">
+  <footer><span id="tip">Drag across the left rear tire to compare edges.</span><small id="where">PACIFIC REACH &nbsp; / &nbsp; FRAME 215</small></footer>
+</main>
+<script>
+  const stage=document.querySelector('#stage'), zoom=document.querySelector('#zoom'), divider=document.querySelector('#divider');
+  const show=()=>stage.style.setProperty('--x',divider.value+'%');
+  const chooser=document.querySelector('#mode'), step=document.querySelector('#step');
+  let frame=2967;
+  const comparisons=[
+    ['nearest','pcf','NEAREST','2×2 PCF',36,'Drag across the left rear tire to compare edges.'],
+    ['single','pcf','NEAR ONLY','TWO CASCADES',57,'Look for the palm shadows farther up the right lane.'],
+    ['pcf','wide','256 × 256 FAR','512 × 512 FAR',57,'Both sides use 512 × 512 hardware PCF near the car.'],
+    ['before','after','OLD CUTOFF','MESH BOUNDS',50,'Step one frame to see the left side of the spire snap dark.']
+  ];
+  function compare(reset){
+    const mode=Number(chooser.value);
+    const desert=mode===3;
+    const location=desert?'Furnace Creek':'Pacific Reach';
+    const [before,after,a,b,position,tip]=comparisons[mode];
+    const images=stage.querySelectorAll('img');
+    const suffix=desert?frame+'.png':'.png';
+    images[0].src='images/'+before+suffix;
+    images[1].src='images/'+after+suffix;
+    images[0].alt=location+', '+a;
+    images[1].alt=location+', '+b;
+    step.hidden=!desert;
+    step.textContent=frame===2967?'NEXT FRAME':'PREV FRAME';
+    document.querySelector('#where').textContent=location.toUpperCase()+'  /  FRAME '+(desert?frame:215);
+    document.querySelector('.a').textContent=a;
+    document.querySelector('.b').textContent=b;
+    document.querySelector('#tip').textContent=tip;
+    stage.classList.toggle('distant',mode===1 || mode===2);
+    stage.classList.toggle('desert',desert);
+    divider.setAttribute('aria-label','Reveal more of '+a);
+    if(reset) divider.value=position;
+    show();
+  }
+  chooser.addEventListener('change',()=>{frame=2967;compare(true)});
+  step.addEventListener('click',()=>{frame=frame===2967?2968:2967;compare(false)});
+  if(location.hash==='#desert') chooser.value='3';
+  compare(true);
+  divider.addEventListener('input',show);
+  function drag(e){
+    const rect=stage.getBoundingClientRect();
+    divider.value=(e.clientX-rect.left)*100/rect.width;
+    show();
+  }
+  stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);drag(e)});
+  stage.addEventListener('pointermove',e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)});
+  zoom.addEventListener('click',()=>{
+    const active=stage.classList.toggle('zoom');
+    zoom.setAttribute('aria-pressed',String(active));
+    zoom.textContent=active?'FULL FRAME':'ZOOM IN';
+  });
+</script>
+</html>

@@ -1,0 +1,51 @@
+name: Supercar
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  cartridge:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: supercar
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: supercar
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: fechols/zeus2
+          ref: c153898ad322158bde6780768828aed4fa79f6f4
+          path: zeus2
+          submodules: true
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.0
+          targets: wasm32-wasip1-threads
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install shader tools and WASI SDK 35
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends glslc spirv-tools libzstd1 cmake
+          sdk=wasi-sdk-35.0-x86_64-linux
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wasi.tar.gz" "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/$sdk.tar.gz"
+          echo "92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72  $RUNNER_TEMP/wasi.tar.gz" | sha256sum --check -
+          mkdir -p "$HOME/opt"
+          tar -xzf "$RUNNER_TEMP/wasi.tar.gz" -C "$HOME/opt"
+      - name: Build the Zeus cartridge tool
+        working-directory: zeus2
+        run: cargo build --locked --profile checks -p zeus-cart --features tool
+      - name: Test native simulation
+        run: cargo test --locked --release --target x86_64-unknown-linux-gnu
+      - name: Verify published cartridge, licenses and paths
+        run: python tools/check_release.py --published --zeus ../zeus2/target/checks
+      - name: Rebuild shaders and WebAssembly
+        shell: pwsh
+        run: ./build.ps1 -Release -Zeus ../zeus2/target/checks
+      - name: Verify rebuilt cartridge
+        run: python tools/check_release.py --zeus ../zeus2/target/checks

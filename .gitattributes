@@ -1,0 +1,20 @@
+*.sh text eol=lf
+*.zcart binary
+*.ktx2 binary
+*.spv binary
+*.bin binary
+*.glb binary
+*.ogg binary
+*.png binary
+*.pdf binary
+*.wav binary
+*.ttf binary
+*.txt text eol=lf
+game/drive.cfg text eol=lf
+game/manifest.json text eol=crlf
+art/stretches.txt text eol=lf
+# Keep upstream license texts intact, including their original spacing.
+art/fonts/*-OFL.txt -whitespace
+licenses/*.txt -whitespace
+LICENSE-CC-BY-4.0.txt -whitespace
+game/NOTICES.txt -whitespace linguist-generated=true

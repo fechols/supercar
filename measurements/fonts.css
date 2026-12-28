@@ -1,0 +1,18 @@
+@font-face {
+  font-family: Arimo;
+  src: url("../art/fonts/Arimo-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: Arimo;
+  font-weight: 700;
+  src: url("../art/fonts/Arimo-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: Anton;
+  src: url("../art/fonts/Anton-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: Inconsolata;
+  font-weight: 700;
+  src: url("../art/fonts/Inconsolata-Bold.ttf") format("truetype");
+}

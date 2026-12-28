@@ -1,0 +1,44 @@
+{
+    "version":  3,
+    "id":  "fecho.supercar",
+    "title":  "Supercar",
+    "description":  "1995 Road Test Annual. Eight machines, seven courses and the American West at full throttle. Race a rival or a friend, beat the clock and earn your place on the cover.",
+    "age":  7,
+    "content":  [
+                    "Racing",
+                    "Car crashes",
+                    "Police pursuits"
+                ],
+    "entry":  "main.wasm",
+    "cover":  "cover.ktx2",
+    "textures":  {
+                     "cover.ktx2":  {
+                                        "kind":  "rgba",
+                                        "srgb":  true
+                                    },
+                     "atlas.ktx2":  {
+                                        "kind":  "rgba"
+                                    },
+                     "scenery.ktx2":  {
+                                          "kind":  "rgba"
+                                      },
+                     "interiors.ktx2":  {
+                                            "kind":  "rgba"
+                                        },
+                     "annual.ktx2":  {
+                                         "kind":  "rgba"
+                                     }
+                 },
+    "shaders":  [
+                    "world.vert.spv",
+                    "world.frag.spv",
+                    "lit.vert.spv",
+                    "lit.frag.spv",
+                    "shadow.vert.spv",
+                    "wide.vert.spv",
+                    "post.vert.spv",
+                    "fxaa.frag.spv",
+                    "nearest.frag.spv"
+                ],
+    "pipelines":  "pipelines.bin"
+}
